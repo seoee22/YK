@@ -344,15 +344,11 @@
     background-image:linear-gradient(var(--holTint),var(--holTint));
   }
   table.cmp td.today{outline:2px solid var(--ink);outline-offset:-2px}
+  /* 날짜를 누르면 그날 상세 팝업 */
+  table.cmp thead th[data-cdate],table.cmp td[data-cdate]{cursor:pointer;-webkit-tap-highlight-color:transparent}
+  table.cmp tbody td[data-cdate]:active{filter:brightness(.94)}
 
-  /* ── 선택 날짜 식단 ── */
-  .menuCard{
-    margin-top:8px;background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--night);
-    border-radius:var(--r);box-shadow:var(--shadow);padding:10px 11px;
-  }
-  .menuCard[hidden]{display:none}
-  .mcTop{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px}
-  .mcT{font-weight:800;font-size:12.5px;letter-spacing:-.01em}
+  /* ── 날짜 상세(팝업) 안 식단 ── */
   .mcBtn{
     appearance:none;border:1px solid var(--line2);background:transparent;color:var(--muted);
     border-radius:999px;padding:4px 9px;font:600 11px Pretendard,sans-serif;cursor:pointer;flex:none;
@@ -503,8 +499,6 @@
   <main>
     <section class="now" id="now" aria-label="선택 날짜 요약"></section>
 
-    <section class="menuCard" id="menuCard" aria-label="선택 날짜 식단" hidden></section>
-
     <div class="mbar">
       <button class="nav" id="prevM" type="button" aria-label="이전 달">‹</button>
       <h2 id="mTitle">2027년 1월</h2>
@@ -547,6 +541,7 @@
         <span><i class="sw o"></i>휴무</span>
         <span><i class="sw hol"></i>공휴일</span>
       </div>
+      <div class="stats"><span>날짜(14·15 …)나 그 날짜 칸을 누르면 그날 근무·식단이 팝업으로 열립니다</span></div>
       <div class="notes" id="notes2"></div>
     </section>
   </main>
@@ -1182,17 +1177,6 @@
     return html;
   }
 
-  function renderMenuCard(){
-    var el = $("menuCard"), m = MENU[S.sel];
-    if (!m){ el.hidden = true; el.innerHTML = ""; return; }
-    var dt = new Date(S.sel + "T00:00:00");
-    el.hidden = false;
-    el.innerHTML =
-      '<div class="mcTop"><span class="mcT">🍽️ ' + (dt.getMonth()+1) + '.' + dt.getDate() + '(' + WD[dt.getDay()] + ') 식단</span>' +
-      '<button class="mcBtn jsMenuOpen" type="button">메뉴표 보기</button></div>' +
-      menuRowsHtml(S.sel);
-  }
-
   function renderMonthBar(){
     $("mTitle").textContent = S.y + "년 " + S.m + "월";
     var p = payroll(S.y, S.m);
@@ -1303,8 +1287,8 @@
       if (ds === TODAY) c += " today";
       c = c.trim();
       var tip = esc(S.m + "월 " + d + "일 " + WD[wd] + "요일" + (HOLI[ds] ? " · 공휴일 " + holName(ds) : ""));
-      numRow += '<th class="' + c + '" title="' + tip + '">' + d + "</th>";
-      wdRow += '<th class="wd' + (c ? " " + c : "") + '" title="' + tip + '">' + WD[wd] + "</th>";
+      numRow += '<th class="' + c + '" data-cdate="' + ds + '" title="' + tip + '">' + d + "</th>";
+      wdRow += '<th class="wd' + (c ? " " + c : "") + '" data-cdate="' + ds + '" title="' + tip + '">' + WD[wd] + "</th>";
     }
     var html = "<thead>" + numRow + "</tr>" + wdRow + "</tr></thead><tbody>";
     for (i=0; i<TEAMS.length; i++){
@@ -1316,7 +1300,7 @@
         var k = ch === "G" ? "c-g" : (ch === "Y" ? "c-y" : "c-o");
         var extra = (HOLI[ds2] ? " hol" : "") + (ds2 === TODAY ? " today" : "");
         var txt = ch === "G" ? "주" : (ch === "Y" ? "야" : "");
-        html += '<td class="' + k + extra + '" title="' + esc(S.m + "월 " + d + "일 " + t + "조 " +
+        html += '<td class="' + k + extra + '" data-cdate="' + ds2 + '" title="' + esc(S.m + "월 " + d + "일 " + t + "조 " +
           (ch === "G" ? "주간" : ch === "Y" ? "야간" : "휴무") + (HOLI[ds2] ? " · 공휴일 " + holName(ds2) : "")) + '">' + txt + "</td>";
       }
       html += "</tr>";
@@ -1344,7 +1328,6 @@
     renderWx();
     renderWxBtn();
     renderNow();
-    renderMenuCard();
     renderMonthBar();
     renderNotes();
     if (S.view === "cal"){ renderGrid(); }
@@ -1369,9 +1352,12 @@
       (isAltHol(ds) ? " alt" : "") + '"><b>' + (dt.getMonth()+1) + '/' + dt.getDate() + '</b>' + esc(holName(ds)) + '</span></div>' : "";
     var st = STAR[ds] || "";
     $("shHoli").innerHTML = hh + (st ? '<div class="note" style="margin-top:8px">' + st + '</div>' : "");
-    $("shMenu").innerHTML = MENU[ds] ?
-      '<div class="shBlock"><div class="shLabel">🍽️ 식단 <button class="mcBtn jsMenuOpen" type="button">메뉴표 보기</button></div>' +
-      menuRowsHtml(ds) + '</div>' : "";
+    /* 선택 날짜 상세(팝업)에 그날 식단 — 자료가 없으면 짧게 안내만 */
+    $("shMenu").innerHTML = '<div class="shBlock"><div class="shLabel">🍽️ 식단' +
+      (MENU[ds] ? ' <button class="mcBtn jsMenuOpen" type="button">메뉴표 보기</button>' : '') + '</div>' +
+      (MENU[ds] ? menuRowsHtml(ds)
+                : '<div class="mrow"><span class="mv" style="color:var(--muted)">이 날짜는 등록된 식단이 없습니다</span></div>') +
+      '</div>';
 
     var v = otOf(ds);
     $("otIn").value = v > 0 ? String(v) : "";
@@ -1424,6 +1410,14 @@
     if (!c) return;
     S.sel = c.getAttribute("data-date");
     render(); openSheet(S.sel);
+  });
+  /* 4조 비교: 날짜 머리(14·15…)나 그 날짜 열을 누르면 그날 상세가 팝업으로 열린다 */
+  $("cmp").addEventListener("click", function(e){
+    var c = e.target.closest ? e.target.closest("[data-cdate]") : null;
+    if (!c) return;
+    S.sel = c.getAttribute("data-cdate");
+    render();
+    openSheet(S.sel);
   });
   $("wxList").addEventListener("click", function(e){
     var b = e.target.closest ? e.target.closest("[data-wdate]") : null;
