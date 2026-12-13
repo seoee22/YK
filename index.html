@@ -389,7 +389,7 @@
       <div class="stats" id="stats"></div>
       <div class="legend">
         <span><i class="sw g"></i>주간</span>
-        <span><i class="sw y"></i>야간</span>
+        <span class="lgNight"><i class="sw y"></i>야간</span>
         <span><i class="sw o"></i>휴무</span>
         <span><i class="sw ot"></i>특근 +h</span>
         <span><i class="sw hol"></i>공휴일</span>
@@ -735,9 +735,11 @@
     var btns = document.querySelectorAll(".tb");
     for (var i=0; i<btns.length; i++){
       var on = btns[i].getAttribute("data-team") === S.team;
-      btns[i].className = "tb" + (on ? " on" : "");
+      btns[i].className = "tb" + (on ? " on" : "") + (btns[i].getAttribute("data-team") === DAY_TEAM ? " tbday" : "");
       btns[i].setAttribute("aria-pressed", on ? "true" : "false");
     }
+    var lg = document.querySelector("#calView .lgNight");
+    if (lg) lg.style.display = (S.team === DAY_TEAM) ? "none" : "";
     var th = $("teamHint");
     if (th) th.hidden = teamPicked;
   }
