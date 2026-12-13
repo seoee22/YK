@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<title>My Shift 근무표</title>
+<title>유한킴벌리 근무표</title>
 
 <!-- 홈 화면에 추가(앱처럼 쓰기) -->
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="My Shift">
-<meta name="application-name" content="My Shift 근무표">
+<meta name="apple-mobile-web-app-title" content="유한킴벌리 근무표">
+<meta name="application-name" content="유한킴벌리 근무표">
 <meta name="theme-color" content="#121c16">
 <meta name="theme-color" content="#121c16" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#070b08" media="(prefers-color-scheme: dark)">
@@ -31,6 +31,7 @@
     --holTint:rgba(198,60,34,.065);
     --bar:#121c16; --barInk:#f2f6f1; --barMuted:#9daf9f;
     --shadow:0 1px 2px rgba(16,32,24,.06), 0 10px 26px rgba(16,32,24,.07);
+    --madeEdge:rgba(255,255,255,.62);
     --r:12px;
   }
   @media (prefers-color-scheme: dark){
@@ -44,6 +45,7 @@
       --holTint:rgba(255,143,116,.075);
       --bar:#070b08; --barInk:#e9f0ea; --barMuted:#8b9c8f;
       --shadow:0 1px 2px rgba(0,0,0,.4), 0 10px 26px rgba(0,0,0,.35);
+      --madeEdge:rgba(255,255,255,.07);
     }
   }
   *{box-sizing:border-box}
@@ -67,7 +69,7 @@
   .logo{width:30px;height:30px;border-radius:8px;background:var(--day);display:grid;place-items:center;flex:none}
   .logo svg{width:19px;height:19px;fill:none;stroke:#08210f;stroke-width:2;stroke-linecap:round}
   .bt{display:flex;flex-direction:column;min-width:0}
-  .bk{font:800 15px/1.1 Pretendard,sans-serif;letter-spacing:.14em}
+  .bk{font:800 15px/1.1 Pretendard,sans-serif;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .bs{font-size:11px;color:var(--barMuted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .team{display:flex;background:rgba(255,255,255,.09);border-radius:999px;padding:3px;gap:2px;flex:none}
   .tb{
@@ -358,6 +360,19 @@
   .src a{color:inherit;text-decoration:none;border-bottom:1px solid var(--line2);display:inline-flex;align-items:center;gap:3px}
   .src svg{width:10px;height:10px;fill:currentColor;opacity:.8}
 
+  /* ── 만든 사람 (푸터 맨 아래) ── */
+  .made{margin:16px 0 2px;display:flex;align-items:center;justify-content:center;gap:12px}
+  .made::before,.made::after{content:"";height:1px;flex:1;max-width:120px;
+    background:linear-gradient(90deg,transparent,var(--line2),transparent)}
+  .madeTag{display:inline-flex;align-items:center;gap:7px;padding:7px 14px 7px 11px;border-radius:999px;
+    background:linear-gradient(135deg,var(--panel) 0%,var(--panel) 55%,var(--offBg) 100%);
+    border:1px solid var(--line);box-shadow:0 1px 2px rgba(16,26,20,.07),inset 0 1px 0 var(--madeEdge);
+    white-space:nowrap}
+  .madeTag svg{width:11px;height:11px;fill:var(--day);flex:none}
+  .madeLbl{font:700 8.5px/1 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.18em;
+    color:var(--muted);text-transform:uppercase;padding-right:1px}
+  .madeName{font:700 12px/1 Georgia,"Times New Roman",serif;letter-spacing:.015em;color:var(--ink)}
+
   @media (min-width:640px){
     .cell{min-height:84px;padding:6px 7px}
     .num{font-size:15px}
@@ -389,8 +404,8 @@
         <svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8.5 3v4M15.5 3v4"/></svg>
       </span>
       <div class="bt">
-        <span class="bk">MY SHIFT</span>
-        <span class="bs">대전 · 4조 2교대 · 2027년 근무표</span>
+        <span class="bk">유한킴벌리 근무표</span>
+        <span class="bs">4조 2교대 · 2027년 근무표</span>
       </div>
     </div>
     <div class="team" role="group" aria-label="내 근무 선택">
@@ -467,6 +482,14 @@
     <span>· 문평동 기준 · 2027년 근무표는 사내 인쇄본(1~6월·7~12월) 전사</span>
     <span>· 조·특근·메모는 이 기기 브라우저에만 저장</span>
   </footer>
+
+  <div class="made">
+    <span class="madeTag">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.1 6.2 6.2 2.1-6.2 2.1L12 19.2 9.9 13 3.7 10.9l6.2-2.1z"/></svg>
+      <span class="madeLbl">Made by</span>
+      <span class="madeName">Seo Hyun Sik</span>
+    </span>
+  </div>
 </div>
 
 <div class="sheetWrap" id="sheetWrap" hidden>
@@ -510,7 +533,7 @@
     <div class="mTop">
       <div>
         <div class="mTitle" id="menuTitle">🍽️ 이번 주 식단</div>
-        <div class="mSub">본우리집밥 유한킴벌리 대전공장 · 2026.12.14(월) ~ 12.20(일)</div>
+        <div class="mSub">본우리집밥 유한킴벌리 공장 · 2026.12.14(월) ~ 12.20(일)</div>
       </div>
       <div class="mTools">
         <button class="shX" id="mZoom" type="button" aria-label="식단표 확대">확대</button>
@@ -549,7 +572,7 @@
   var WD = ["일","월","화","수","목","금","토"];
   var LABEL = {day:"주간", night:"야간", off:"휴무"};
 
-  /* ── 주간 식단 (본우리집밥 유한킴벌리 대전공장 · 2026-12-14 ~ 12-20) ──
+  /* ── 주간 식단 (본우리집밥 유한킴벌리 공장 · 2026-12-14 ~ 12-20) ──
      b=조식 g=간편식 l=중식 d=석식 n=야식. 메뉴표 이미지와 같은 내용. */
   var MENU = {
     "2026-12-14": { b:["부추바지락국","양념모듬장조림","호박나물"],
@@ -733,7 +756,7 @@
     return c === "G" ? "day" : (c === "Y" ? "night" : "off");
   }
 
-  /* ── 날씨 (Open-Meteo 공개 API · 대전 대덕구 문평동) ──
+  /* ── 날씨 (Open-Meteo 공개 API · 대덕구 문평동) ──
      서버 없이 브라우저에서 바로 호출한다. 실패해도 달력·근무표는 그대로 보인다. */
   var WX_LAT = 36.4413, WX_LON = 127.3945;
   var WX_URL = "https://api.open-meteo.com/v1/forecast?latitude=" + WX_LAT +
