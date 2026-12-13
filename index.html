@@ -1448,10 +1448,29 @@
 
   /* ── 새로고침 버튼 (제목 줄 오른쪽 끝) ──
      날씨 캐시를 비우고 페이지·식단·날씨를 새로 받아 온다. */
+  function keepState(){
+    try{ sessionStorage.setItem("my_shift_keep", JSON.stringify({ view:S.view, y:S.y, m:S.m, sel:S.sel })); }catch(e){}
+  }
+  /* 새로고침 직후에만 — 보던 화면(보기·달·선택 날짜)으로 돌아간다 */
+  function restoreKept(){
+    try{
+      var k = JSON.parse(sessionStorage.getItem("my_shift_keep") || "null");
+      if (!k) return;
+      sessionStorage.removeItem("my_shift_keep");
+      if (k.view === "cal" || k.view === "cmp") S.view = k.view;
+      var y = parseInt(k.y, 10), m = parseInt(k.m, 10);
+      if (isFinite(y) && isFinite(m)){
+        var key = y * 100 + m, lo = MINY * 100 + MINM, hi = MAXY * 100 + MAXM;
+        if (m >= 1 && m <= 12 && key >= lo && key <= hi){ S.y = y; S.m = m; }
+      }
+      if (k.sel && /^\d{4}-\d{2}-\d{2}$/.test(k.sel)) S.sel = k.sel;
+    }catch(e){}
+  }
   function hardRefresh(){
     var b = $("btnReload");
     if (b && b.disabled) return;
     if (b){ b.disabled = true; b.classList.add("spin"); }
+    keepState();
     try{ localStorage.removeItem(WX_KEY); }catch(e){}
     var t0 = Date.now(), fired = false;
     function fin(){ if (fired) return; fired = true; try{ location.reload(); }catch(e){} }
@@ -1466,6 +1485,7 @@
 
   /* ── 시작 ── */
   showWebviewHint();
+  restoreKept();      /* 새로고침 버튼으로 다시 연 경우: 보던 화면 유지 */
   refreshWeather();   /* 1시간 안 캐시가 있으면 바로 쓰고, 없으면 받아온다 (문평동 기준) */
   render();
   locateWeather(false);  /* 허용된 폰이면 그 좌표로 바꾼다 · 거절·미지원이면 문평동 그대로 */
