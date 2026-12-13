@@ -72,27 +72,27 @@
   .bt{display:flex;flex-direction:column;min-width:0}
   .bk{font:800 16px/1.15 Pretendard,sans-serif;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .bs{font-size:11px;color:var(--barMuted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  /* A B C D DAY: 폭을 5등분해 한 줄에 꽉 차게, 터치 영역 44px 이상 */
+  /* A B C D DAY: 5개를 각각 독립된 둥근 버튼으로 분리 (한 줄 5등분, 터치 44px 이상) */
   .team{
-    display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:4px;
-    background:rgba(255,255,255,.09); border-radius:14px; padding:4px;
+    display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:7px;
+    background:none; border:0; border-radius:0; padding:0;
     width:100%; max-width:520px; margin:0;
   }
   .tb{
-    appearance:none;border:0;background:transparent;color:var(--barMuted);
+    appearance:none;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.10);color:var(--barInk);
     font:700 16px/1 "JetBrains Mono",monospace;padding:0;
     height:46px;width:100%;border-radius:10px;cursor:pointer;
     display:flex;align-items:center;justify-content:center;
     -webkit-tap-highlight-color:transparent;
-    transition:background .12s ease,color .12s ease;
+    transition:background .12s ease,color .12s ease,border-color .12s ease,box-shadow .12s ease;
   }
-  .tb:active{background:rgba(255,255,255,.14)}
-  .tb.on{background:var(--barInk);color:#0d1712}
+  .tb:active{background:rgba(255,255,255,.20)}
+  .tb.on{background:var(--barInk);color:#0d1712;border-color:var(--barInk);box-shadow:0 2px 8px rgba(0,0,0,.28)}
   .tb.on:active{background:var(--barInk)}
   .tb.tbday{font-size:13px;letter-spacing:.04em}
   @media (max-width:380px){
     .top{padding-left:10px;padding-right:10px}
-    .team{gap:3px;padding:3px}
+    .team{gap:5px;padding:0}
     .tb{font-size:15px;height:44px}
     .tb.tbday{font-size:12px}
   }
