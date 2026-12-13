@@ -22,8 +22,10 @@ https://api.open-meteo.com/v1/forecast?latitude=36.4413&longitude=127.3945
   &timezone=Asia%2FSeoul&forecast_days=10
 ```
 
-- 10일 예보를 받아 오늘부터 순서대로 표시, 1시간 동안 `localStorage`(`my_shift_weather_v2`)에 캐시합니다.
-- API가 실패하거나 오프라인이어도 달력·근무표·공휴일은 정상 표시되고, 날씨 칸만 안내 문구로 바뀝니다.
+- 10일 예보를 받아 오늘부터 순서대로 보여 줍니다. 본문에는 날씨를 펽쳐 두지 않고, 툴바의 **🌤️ 날씨** 버튼(오늘 아이콘·최고/최저)을 누르면 **10일 주간 예보 팝업**이 열립니다.
+- 팝업 안에서 **문평동 / 📍 내 위치** 기준을 바꿀 수 있고, 바꾸면 팝업의 예보와 달력 칸의 날씨가 함께 새 기준으로 갱신됩니다. 예보 날짜를 누르면 그 날짜가 달력에서 선택되고 팝업이 닫힙니다. ✕·배경 클릭·Esc로 닫힙니다.
+- 받아 온 예보는 1시간 동안 `localStorage`(`my_shift_weather_v3`, 좌표별)에 캐시합니다.
+- API가 실패하거나 오프라인이어도 달력·근무표·공휴일은 정상 표시되고, 팝업 안에 안내 문구가 나옵니다.
 - 날씨 데이터 출처 표기는 Open-Meteo(CC BY 4.0) — 하단에 링크가 있습니다.
 
 ## 식단
@@ -39,7 +41,8 @@ https://api.open-meteo.com/v1/forecast?latitude=36.4413&longitude=127.3945
 | `my_shift_team` | 본인 조(`A`/`B`/`C`/`D`) 또는 `DAY`(평일 주간·주말/공휴일 휴무, 4조 비교 화면으로 열림) |
 | `my_shift_ot_YYYY-MM-DD` | 그 날짜의 특근 시간 |
 | `my_shift_memo_YYYY-MM-DD` | 그 날짜의 메모 |
-| `my_shift_weather_v2` | 날씨 캐시(1시간) |
+| `my_shift_weather_v3` | 날씨 캐시(1시간, 좌표별) |
+| `my_shift_geo_denied` | 위치 권한을 거절한 시각(7일은 다시 묻지 않음) |
 
 브라우저 데이터를 지우면 특근·메모도 함께 지워집니다.
 
