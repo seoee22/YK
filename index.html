@@ -75,6 +75,12 @@
     font:700 13px/1 "JetBrains Mono",monospace;padding:8px 10px;border-radius:999px;cursor:pointer;
   }
   .tb.on{background:var(--barInk);color:#0d1712}
+  .tb.tbday{font-size:11.5px;letter-spacing:.03em;padding:8px 9px}
+  @media (max-width:380px){
+    .top{gap:8px;padding-left:10px;padding-right:10px}
+    .tb{padding:8px 8px}
+    .tb.tbday{font-size:10.5px;padding:8px 7px}
+  }
   .tape{height:5px;margin:0 -12px 0;background:repeating-linear-gradient(115deg,var(--day) 0 12px,#e3b21f 12px 24px);opacity:.95}
 
   /* ── weather strip ── */
@@ -343,11 +349,12 @@
         <span class="bs">대전 · 4조 2교대 · 2027년 근무표</span>
       </div>
     </div>
-    <div class="team" role="group" aria-label="내 조 선택">
+    <div class="team" role="group" aria-label="내 근무 선택">
       <button class="tb" data-team="A" type="button">A</button>
       <button class="tb" data-team="B" type="button">B</button>
       <button class="tb" data-team="C" type="button">C</button>
       <button class="tb" data-team="D" type="button">D</button>
+      <button class="tb tbday" data-team="DAY" type="button" aria-label="DAY 근무 (평일 주간)">DAY</button>
     </div>
   </header>
   <div class="tape" aria-hidden="true"></div>
@@ -356,7 +363,7 @@
     <span><b>카카오톡·앱 안 브라우저</b>로 열려 있어요. 여기서는 ‘홈 화면에 추가’가 되지 않고, 앱 데이터를 지우면 특근·메모도 함께 지워질 수 있습니다. 오른쪽 위 <b>⋮ → 다른 브라우저로 열기</b>로 크롬에서 연 뒤 <b>홈 화면에 추가</b>해 주세요.</span>
   </div>
   <div class="hintbar" id="teamHint" hidden>
-    <span>위쪽 <b>A · B · C · D</b>에서 <b>본인 조</b>를 먼저 눌러 주세요. 고른 조·특근·메모는 <b>이 폰에만</b> 저장됩니다.</span>
+    <span>위쪽 <b>A · B · C · D · DAY</b>에서 <b>본인 근무</b>를 먼저 눌러 주세요. 고른 근무·특근·메모는 <b>이 폰에만</b> 저장됩니다.</span>
   </div>
 
   <main>
@@ -470,6 +477,7 @@
   };
 
   var TEAMS = ["A","B","C","D"];
+  var DAY_TEAM = "DAY";   /* 평일 주간·주말/공휴일 휴무 고정 근무 */
   var WD = ["일","월","화","수","목","금","토"];
   var LABEL = {day:"주간", night:"야간", off:"휴무"};
 
@@ -539,11 +547,12 @@
 
   var savedTeam = null;
   try{ savedTeam = localStorage.getItem("my_shift_team"); }catch(e){}
-  var teamPicked = TEAMS.indexOf(savedTeam) >= 0;
+  var teamPicked = TEAMS.indexOf(savedTeam) >= 0 || savedTeam === DAY_TEAM;
 
   var S = {
     team: teamPicked ? savedTeam : "A",
-    view: "cal",
+    /* DAY 근무는 4조 전체를 보는 화면을 기본으로 연다 */
+    view: (teamPicked && savedTeam === DAY_TEAM) ? "cmp" : "cal",
     y: startY, m: startM,
     sel: TODAY
   };
@@ -605,6 +614,11 @@
   function shiftOf(ds, team){
     var mo = SHIFT[ds.slice(0,7)];
     if (!mo) return null;
+    if (team === DAY_TEAM){
+      /* DAY 근무: 평일은 주간, 주말·법정공휴일은 휴무 */
+      var wd = new Date(ds + "T00:00:00").getDay();
+      return (wd === 0 || wd === 6 || !!HOLI[ds]) ? "off" : "day";
+    }
     var i = parseInt(ds.slice(8,10),10) - 1;
     var c = mo[team].charAt(i);
     return c === "G" ? "day" : (c === "Y" ? "night" : "off");
@@ -760,8 +774,10 @@
     var mine = shiftOf(ds, S.team);
     var ot = otOf(ds), memo = memOf(ds);
 
+    var isDay = S.team === DAY_TEAM;
     var bigCls = mine ? "p-" + mine : "p-off";
-    var bigTxt = mine ? LABEL[mine] : "–";
+    var bigTxt = isDay ? DAY_TEAM : (mine ? LABEL[mine] : "–");
+    var bigSub = isDay ? ((mine === "day" ? "주간" : "휴무") + " · 4조 전체") : (S.team + "조 · 내 근무");
 
     var chips = "";
     for (var i=0; i<TEAMS.length; i++){
@@ -774,6 +790,7 @@
     if (HOLI[ds]) notes += '<b>공휴일 · ' + esc(holName(ds)) + '</b>';
     if (ot > 0) notes += '<span>특근 <b>+' + fmtH(ot) + 'h</b></span>';
     if (memo) notes += '<span class="m">“' + esc(memo) + '”</span>';
+    if (isDay) notes += '<span>DAY 근무 · 평일 주간 / 주말·공휴일 휴무</span>';
     if (!notes) notes = '<span>' + (ds === TODAY ? "오늘 근무입니다." : "탭한 날짜의 근무입니다.") + '</span>';
 
     $("now").innerHTML =
@@ -781,7 +798,7 @@
         '<button class="nowDate" type="button" data-jump="today" title="오늘로 이동"><b>' + (dt.getMonth()+1) + '.' + dt.getDate() + '</b>' +
           '<span>' + WD[dt.getDay()] + '요일</span>' +
           (ds === TODAY ? '<em class="tagToday">오늘</em>' : '') + '</button>' +
-        '<div class="bigShift ' + bigCls + '">' + bigTxt + '<small>' + S.team + '조 · 내 근무</small></div>' +
+        '<div class="bigShift ' + bigCls + '">' + bigTxt + '<small>' + bigSub + '</small></div>' +
       '</div>' +
       '<div class="nowR">' + chips + '</div>' +
       '<div class="nowNote">' + notes + '</div>';
@@ -846,9 +863,9 @@
       var s2 = shiftOf(iso(S.y,S.m,d), S.team);
       if (s2) cnt[s2]++;
     }
-    $("stats").innerHTML = '<span>' + S.team + '조 · 이번 달</span>' +
+    $("stats").innerHTML = '<span>' + (S.team === DAY_TEAM ? DAY_TEAM : S.team + '조') + ' · 이번 달</span>' +
       '<span>주간 <b>' + cnt.day + '</b></span>' +
-      '<span>야간 <b>' + cnt.night + '</b></span>' +
+      (S.team === DAY_TEAM ? '' : '<span>야간 <b>' + cnt.night + '</b></span>') +
       '<span>휴무 <b>' + cnt.off + '</b></span>';
   }
 
@@ -877,6 +894,7 @@
   }
   function renderNotes(){
     var key = mkey(S.y, S.m), noteHtml = "";
+    if (S.team === DAY_TEAM) noteHtml += '<div class="note">DAY 근무 기준입니다. 평일은 주간, 주말·공휴일은 휴무로 표시합니다.</div>';
     if (MONTH_NOTE[key]) noteHtml += '<div class="note">' + MONTH_NOTE[key] + '</div>';
     else noteHtml += '<div class="note gray">' + GENERAL_NOTE + '</div>';
     if (key === "2026-12") noteHtml += '<div class="note gray">2026년 12월은 2027년 표의 8일 주기로 역산한 참고값입니다. 2027년 1월부터가 인쇄본 그대로입니다.</div>';
@@ -919,8 +937,21 @@
     $("cmp").innerHTML = html;
   }
 
+  function setView(v){
+    S.view = (v === "cmp") ? "cmp" : "cal";
+    var tabs = document.querySelectorAll(".vt");
+    for (var i=0; i<tabs.length; i++){
+      var on = tabs[i].getAttribute("data-view") === S.view;
+      tabs[i].className = "vt" + (on ? " on" : "");
+      tabs[i].setAttribute("aria-selected", on ? "true" : "false");
+    }
+    $("calView").hidden = S.view !== "cal";
+    $("cmpView").hidden = S.view !== "cmp";
+  }
+
   function render(){
     renderTeamButtons();
+    setView(S.view);
     renderWx();
     renderNow();
     renderMonthBar();
@@ -979,6 +1010,7 @@
     S.team = b.getAttribute("data-team");
     teamPicked = true;
     try{ localStorage.setItem("my_shift_team", S.team); }catch(err){}
+    if (S.team === DAY_TEAM) S.view = "cmp";   /* DAY는 4조 비교를 기본 화면으로 */
     render();
   });
 
@@ -1018,14 +1050,7 @@
   });
   Array.prototype.forEach.call(document.querySelectorAll(".vt"), function(b){
     b.addEventListener("click", function(){
-      S.view = b.getAttribute("data-view");
-      Array.prototype.forEach.call(document.querySelectorAll(".vt"), function(x){
-        var on = x === b;
-        x.className = "vt" + (on ? " on" : "");
-        x.setAttribute("aria-selected", on ? "true" : "false");
-      });
-      $("calView").hidden = S.view !== "cal";
-      $("cmpView").hidden = S.view !== "cmp";
+      setView(b.getAttribute("data-view"));
       render();
       window.scrollTo({top: 0, behavior: "smooth"});
     });

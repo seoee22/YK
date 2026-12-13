@@ -29,7 +29,7 @@ https://api.open-meteo.com/v1/forecast?latitude=36.4413&longitude=127.3945
 
 | 키 | 내용 |
 | --- | --- |
-| `my_shift_team` | 본인 조(A/B/C/D) |
+| `my_shift_team` | 본인 조(`A`/`B`/`C`/`D`) 또는 `DAY`(평일 주간·주말/공휴일 휴무, 4조 비교 화면으로 열림) |
 | `my_shift_ot_YYYY-MM-DD` | 그 날짜의 특근 시간 |
 | `my_shift_memo_YYYY-MM-DD` | 그 날짜의 메모 |
 | `my_shift_weather_v2` | 날씨 캐시(1시간) |
