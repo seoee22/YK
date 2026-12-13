@@ -268,20 +268,22 @@
   table.cmp th,table.cmp td{padding:0;text-align:center}
   table.cmp thead th{
     height:24px;min-width:23px;font:600 10px/1 "JetBrains Mono",monospace;color:var(--muted);
-    position:sticky;top:0;background:var(--panel);border-bottom:1px solid var(--line);
+    position:sticky;top:0;background:var(--panel);
   }
-  table.cmp thead th.sun{color:#c94b4b}
-  table.cmp thead th.sat{color:#3b6dbd}
-  table.cmp thead th.hol{
-    color:var(--stamp);font-weight:800;background:var(--stampBg);
-    box-shadow:inset 0 3px 0 var(--stamp);
+  /* 머리 두 줄: 날짜 번호 줄(numRow) · 요일 줄(wdRow) */
+  table.cmp thead tr.numRow th{border-bottom:1px solid var(--line2)}
+  table.cmp thead tr.wdRow th{
+    top:24px;font:700 10px/1 Pretendard,sans-serif;border-bottom:1px solid var(--line);
   }
-  table.cmp thead th.hol.today{background:var(--ink);color:var(--paper)}
+  table.cmp thead th.we{color:var(--stamp);font-weight:800}
+  table.cmp thead th.hol{background:var(--stampBg)}
   table.cmp thead th.today{background:var(--ink);color:var(--paper)}
   table.cmp .stk{
     position:sticky;left:0;background:var(--panel);z-index:2;min-width:38px;width:38px;
     font:700 10.5px Pretendard,sans-serif;color:var(--muted);border-right:1px solid var(--line);
   }
+  table.cmp thead .stk{top:0;z-index:3;font-weight:800;color:var(--ink)}
+  table.cmp thead tr.wdRow .stk{top:24px}
   table.cmp .stk.me{color:var(--ink);background:var(--dayBg)}
   table.cmp tbody th{height:26px}
   table.cmp td{height:26px;min-width:23px;font:600 9px/1 Pretendard,sans-serif;border-bottom:1px solid var(--line)}
@@ -1181,18 +1183,21 @@
   function renderCmp(){
     var key = mkey(S.y, S.m), mo = SHIFT[key];
     var nd = mo ? mo.days : new Date(S.y, S.m, 0).getDate();
-    var html = "<thead><tr><th class=\"stk\">조</th>", d, i;
+    var numRow = '<tr class="numRow"><th class="stk">' + S.m + "월</th>";
+    var wdRow = '<tr class="wdRow"><th class="stk">요일</th>';
+    var d, i;
     for (d=1; d<=nd; d++){
       var ds = iso(S.y, S.m, d), wd = new Date(S.y, S.m-1, d).getDay();
       var c = "";
-      if (wd === 0) c += " sun";
-      if (wd === 6) c += " sat";
+      if (wd === 0 || wd === 6 || HOLI[ds]) c += " we";   /* 주말·공휴일은 빨간 글자 */
       if (HOLI[ds]) c += " hol";
       if (ds === TODAY) c += " today";
-      html += '<th class="' + c.trim() + '" title="' +
-        esc(S.m + "월 " + d + "일 " + WD[wd] + "요일" + (HOLI[ds] ? " · 공휴일 " + holName(ds) : "")) + '">' + d + "</th>";
+      c = c.trim();
+      var tip = esc(S.m + "월 " + d + "일 " + WD[wd] + "요일" + (HOLI[ds] ? " · 공휴일 " + holName(ds) : ""));
+      numRow += '<th class="' + c + '" title="' + tip + '">' + d + "</th>";
+      wdRow += '<th class="wd' + (c ? " " + c : "") + '" title="' + tip + '">' + WD[wd] + "</th>";
     }
-    html += "</tr></thead><tbody>";
+    var html = "<thead>" + numRow + "</tr>" + wdRow + "</tr></thead><tbody>";
     for (i=0; i<TEAMS.length; i++){
       var t = TEAMS[i];
       html += '<tr><th class="stk' + (t === S.team ? " me" : "") + '">' + t + "조</th>";
