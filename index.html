@@ -158,6 +158,7 @@
   .d-day{background:var(--day)} .d-night{background:var(--night)} .d-off{background:var(--off)}
   .nowNote{grid-column:1/-1;font-size:11px;color:var(--muted);border-top:1px dashed var(--line);padding-top:8px;display:flex;gap:8px;flex-wrap:wrap}
   .nowNote b{color:var(--stamp);font-weight:700}
+  .nowNote .pl{display:inline-block;margin-right:2px}
   .nowNote .m{color:var(--ink);opacity:.8}
 
   /* ── month bar ── */
@@ -221,9 +222,10 @@
   .p-off{background:var(--offBg);color:var(--off);border:1px solid transparent}
   .tm{font:500 9.5px/1 "JetBrains Mono",monospace;color:var(--muted);letter-spacing:-.035em;white-space:nowrap;margin-top:auto}
   .otl{
-    font:800 9.5px/1 "JetBrains Mono",monospace;color:var(--stamp);letter-spacing:-.02em;
+    font:800 9.5px/1 "JetBrains Mono",monospace;color:var(--stamp);letter-spacing:0;
     text-align:right;white-space:nowrap;min-height:10px;
   }
+  .otl .pl{display:inline-block;margin-right:2px}
   .holn{
     font:600 8.5px/1.15 Pretendard,sans-serif;color:var(--stamp);letter-spacing:-.01em;
     max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
@@ -1040,7 +1042,7 @@
 
     var notes = "";
     if (HOLI[ds]) notes += '<b>공휴일 · ' + esc(holName(ds)) + '</b>';
-    if (ot > 0) notes += '<span>특근 <b>+' + fmtH(ot) + 'h</b></span>';
+    if (ot > 0) notes += '<span>특근 <b><span class="pl">+</span>' + fmtH(ot) + 'h</b></span>';
     if (memo) notes += '<span class="m">“' + esc(memo) + '”</span>';
     if (isDay) notes += '<span>DAY 근무 · 평일 주간 / 주말·공휴일 휴무</span>';
     if (!notes) notes = '<span>' + (ds === TODAY ? "오늘 근무입니다." : "탭한 날짜의 근무입니다.") + '</span>';
@@ -1128,7 +1130,7 @@
         '<span class="pill p-' + (sh || "off") + '">' + (sh ? LABEL[sh] : "휴무") + '</span>' +
         (hol ? '<span class="holn">' + esc(holShort(ds)) + '</span>' : '') +
         (w ? '<span class="tm">' + fmtT(w.max) + '/' + fmtT(w.min) + '</span>' : '<span class="tm"></span>') +
-        '<span class="otl">' + (ot > 0 ? '+' + fmtH(ot) + 'h' : '') + '</span>' +
+        '<span class="otl">' + (ot > 0 ? '<span class="pl">+</span>' + fmtH(ot) + 'h' : '') + '</span>' +
         '</button>';
     }
     $("grid").innerHTML = html;
