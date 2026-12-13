@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="My Shift 근무표">
+  <rect width="512" height="512" fill="#121c16"/>
+  <rect x="104" y="128" width="304" height="288" rx="52" fill="none" stroke="#5ccc88" stroke-width="28"/>
+  <path d="M108 208h296" stroke="#5ccc88" stroke-width="28" stroke-linecap="round"/>
+  <path d="M176 88v60M336 88v60" stroke="#5ccc88" stroke-width="28" stroke-linecap="round"/>
+  <rect x="152" y="252" width="48" height="48" rx="12" fill="#5ccc88"/>
+  <rect x="232" y="252" width="48" height="48" rx="12" fill="#5ccc88"/>
+  <rect x="312" y="252" width="48" height="48" rx="12" fill="#ffc94d"/>
+  <rect x="152" y="332" width="48" height="48" rx="12" fill="#5ccc88"/>
+  <rect x="232" y="332" width="48" height="48" rx="12" fill="#e3b21f" opacity=".75"/>
+</svg>
