@@ -1,7 +1,7 @@
 {
   "name": "My Shift 근무표",
   "short_name": "My Shift",
-  "description": "4조 2교대 근무표 · 법정공휴일 · 대전 관평동 날씨",
+  "description": "4조 2교대 근무표 · 법정공휴일 · 대전 문평동 날씨",
   "lang": "ko",
   "dir": "ltr",
   "start_url": "./",

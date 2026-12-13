@@ -408,7 +408,7 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18h9.6a3.6 3.6 0 0 0 .4-7.2 5.6 5.6 0 0 0-10.7.9A3.9 3.9 0 0 0 7 18z"/></svg>
       Open-Meteo
     </a>
-    <span>· 관평동 기준 · 2027년 근무표는 사내 인쇄본(1~6월·7~12월) 전사</span>
+    <span>· 문평동 기준 · 2027년 근무표는 사내 인쇄본(1~6월·7~12월) 전사</span>
     <span>· 조·특근·메모는 이 기기 브라우저에만 저장</span>
   </footer>
 </div>
@@ -610,14 +610,14 @@
     return c === "G" ? "day" : (c === "Y" ? "night" : "off");
   }
 
-  /* ── 날씨 (Open-Meteo 공개 API · 대전 유성구 관평동) ──
+  /* ── 날씨 (Open-Meteo 공개 API · 대전 대덕구 문평동) ──
      서버 없이 브라우저에서 바로 호출한다. 실패해도 달력·근무표는 그대로 보인다. */
-  var WX_LAT = 36.4210, WX_LON = 127.3863;
+  var WX_LAT = 36.4413, WX_LON = 127.3945;
   var WX_URL = "https://api.open-meteo.com/v1/forecast?latitude=" + WX_LAT +
     "&longitude=" + WX_LON +
     "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max" +
     "&timezone=Asia%2FSeoul&forecast_days=10";
-  var WX_KEY = "my_shift_weather_v1", WX_TTL = 3600 * 1000;   /* 1시간 */
+  var WX_KEY = "my_shift_weather_v2", WX_TTL = 3600 * 1000;   /* 1시간 (v2: 문평동 좌표로 캐시 갱신) */
   var WX = {}, WXLIST = [], wxState = "loading";
 
   /* WMO 날씨 코드 → 아이콘 */
