@@ -113,34 +113,65 @@
   }
   .tape{height:5px;margin:0 -12px 0;background:repeating-linear-gradient(115deg,var(--day) 0 12px,#e3b21f 12px 24px);opacity:.95}
 
-  /* ── weather strip ── */
-  .wx{
-    display:flex;gap:6px;overflow-x:auto;padding:6px 0 4px;scrollbar-width:none;
-    -webkit-overflow-scrolling:touch;
-  }
-  .wx::-webkit-scrollbar{display:none}
-  .wxday{
-    flex:0 0 auto;min-width:62px;background:var(--panel);border:1px solid var(--line);
-    border-radius:10px;padding:7px 8px 6px;display:flex;flex-direction:column;align-items:center;gap:1px;
-    color:var(--ink);cursor:pointer;font-family:inherit;
-  }
-  .wxday.today{border-color:var(--day);box-shadow:inset 0 0 0 1px var(--day)}
-  .wxday.sel{border-color:var(--ink)}
-  .wd{font-size:10px;color:var(--muted);letter-spacing:.02em}
-  .wxday.today .wd{color:var(--day);font-weight:700}
+  /* ── 날씨 버튼 · 주간 날씨 팝업 ── */
   .wi{font-size:15px;line-height:1.1}
-  .wt{font:600 11px/1.2 "JetBrains Mono",monospace;letter-spacing:-.02em}
-  .wt i{font-style:normal;color:var(--muted);font-weight:400}
-  .wpop{font-size:9px;color:#2f7fc1}
+  .wxBtn{
+    appearance:none;border:1px solid var(--dayLn);background:var(--dayBg);color:var(--day);
+    padding:7px 11px;border-radius:999px;font:700 12.5px Pretendard,sans-serif;cursor:pointer;flex:none;
+    display:inline-flex;align-items:center;gap:4px;
+  }
+  .wxBtn .wxi{font-size:13px;line-height:1}
+  .wxtmp{font:600 10.5px/1 "JetBrains Mono",monospace;letter-spacing:-.02em;opacity:.75}
   .wxmsg{font-size:12px;color:var(--muted);padding:10px 2px 4px}
-  .wxmeta{display:flex;align-items:center;gap:5px;padding:11px 0 0;flex-wrap:wrap}
+  .wxmeta{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
   .wxat{
     appearance:none;border:1px solid var(--line);background:var(--panel);color:var(--muted);
-    border-radius:999px;padding:3px 9px 2px;font:600 10px/1.4 Pretendard,sans-serif;
+    border-radius:999px;padding:5px 11px 4px;font:600 11.5px/1.4 Pretendard,sans-serif;
     letter-spacing:.01em;cursor:pointer;
   }
   .wxat.on{border-color:var(--dayLn);background:var(--dayBg);color:var(--day);font-weight:700}
-  .wxnote{font-size:10px;color:var(--stamp);letter-spacing:-.01em}
+  .wxnote{font-size:10.5px;color:var(--stamp);letter-spacing:-.01em}
+
+  .wxWrap{position:fixed;inset:0;z-index:55;display:flex;align-items:flex-end;justify-content:center}
+  .wxWrap[hidden]{display:none}
+  .wbd{position:absolute;inset:0;background:rgba(8,14,11,.72)}
+  .wxSheet{
+    position:relative;width:100%;max-width:560px;background:var(--panel);color:var(--ink);
+    border-radius:18px 18px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.32);
+    padding:12px 12px calc(12px + env(safe-area-inset-bottom));
+    max-height:92vh;display:flex;flex-direction:column;gap:9px;
+    animation:up .18s ease-out;
+  }
+  .wTop{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+  .wTitle{font:800 16px/1.2 Pretendard,sans-serif;letter-spacing:-.02em}
+  .wSub{font-size:11px;color:var(--muted);margin-top:3px}
+  .wxList{display:flex;flex-direction:column;gap:4px;overflow:auto;flex:1 1 auto;min-height:0;padding-bottom:2px}
+  .wxrow{
+    display:grid;grid-template-columns:44px 22px 32px minmax(0,1fr) 34px 38px;align-items:center;gap:6px;
+    appearance:none;border:1px solid var(--line);background:var(--panel);color:var(--ink);
+    border-radius:10px;padding:7px 9px;font-family:inherit;cursor:pointer;text-align:left;width:100%;
+  }
+  .wxrow.today{border-color:var(--day);box-shadow:inset 0 0 0 1px var(--day)}
+  .wxrow.sel{border-color:var(--ink)}
+  .wxrow .wxd{display:flex;flex-direction:column;gap:3px;min-width:0;line-height:1}
+  .wxrow .wxd b{font:800 11.5px/1 Pretendard,sans-serif;letter-spacing:-.01em;color:var(--ink)}
+  .wxrow.today .wxd b{color:var(--day)}
+  .wxrow .wxd span{font:600 10px/1 "JetBrains Mono",monospace;color:var(--muted);letter-spacing:-.02em}
+  .wxrow .wxi{font-size:16px;line-height:1;text-align:center}
+  .wxrow .wtn{font:600 11px/1 "JetBrains Mono",monospace;text-align:right;letter-spacing:-.03em;color:var(--muted)}
+  .wxrow .wtx{font:700 11px/1 "JetBrains Mono",monospace;text-align:right;letter-spacing:-.03em}
+  .wxbar{position:relative;height:7px;border-radius:999px;background:var(--line);overflow:hidden;min-width:0}
+  .wxbar i{position:absolute;top:0;bottom:0;border-radius:999px;background:linear-gradient(90deg,#7cb4e2,#e8a94a)}
+  .wxrow .wpop{font:600 10.5px/1 "JetBrains Mono",monospace;text-align:right;color:var(--muted);letter-spacing:-.02em}
+  .wxrow .wpop.on{color:#2f7fc1;font-weight:700}
+  @media (prefers-color-scheme:dark){ .wxrow .wpop.on{color:#7cc4f0} }
+  @media (max-width:400px){
+    .wxBtn{padding:7px 9px;font-size:12px}
+    .vt{padding:7px 11px;font-size:12px}
+    .menuBtn{padding:7px 9px;font-size:12px}
+    .wxrow{grid-template-columns:40px 20px 30px minmax(0,1fr) 32px 34px;gap:5px;padding:7px 8px}
+  }
+  @media (max-width:344px){ .wxtmp{display:none} }
 
   /* ── today card ── */
   .now{
@@ -195,6 +226,7 @@
   /* ── views ── */
   .viewRow{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:10px 0 8px}
   .views{display:flex;gap:6px}
+  .vrowR{display:flex;align-items:center;gap:6px;flex:none}
   .menuBtn{
     appearance:none;border:1px solid var(--nightLn);background:var(--nightBg);color:var(--night);
     padding:7px 12px;border-radius:999px;font:700 12.5px Pretendard,sans-serif;cursor:pointer;flex:none;
@@ -469,9 +501,6 @@
   </div>
 
   <main>
-    <div class="wxmeta" id="wxMeta" role="group" aria-label="날씨 기준 위치"></div>
-    <section class="wx" id="wx" aria-label="이번 주 날씨"></section>
-
     <section class="now" id="now" aria-label="선택 날짜 요약"></section>
 
     <section class="menuCard" id="menuCard" aria-label="선택 날짜 식단" hidden></section>
@@ -488,7 +517,12 @@
         <button class="vt on" data-view="cal" type="button" role="tab" aria-selected="true">달력</button>
         <button class="vt" data-view="cmp" type="button" role="tab" aria-selected="false">4조 비교</button>
       </div>
-      <button class="menuBtn" id="menuBtn" type="button" aria-haspopup="dialog">🍽️ 식단</button>
+      <div class="vrowR">
+        <button class="wxBtn" id="wxBtn" type="button" aria-haspopup="dialog" aria-label="주간 날씨 보기">
+          <span class="wxi" id="wxBtnIco" aria-hidden="true">🌤️</span><span>날씨</span><span class="wxtmp" id="wxBtnTmp"></span>
+        </button>
+        <button class="menuBtn" id="menuBtn" type="button" aria-haspopup="dialog">🍽️ 식단</button>
+      </div>
     </div>
 
     <section id="calView">
@@ -586,6 +620,22 @@
     </div>
     <div class="mImgWrap" id="mImgWrap"><img id="menuImg" src="menu-2026-12-14.jpg" alt="본우리집밥 주간 메뉴표 2026년 12월 14일부터 20일"></div>
     <div class="mHint">손가락으로 밀어서 보거나, <b>확대</b>를 눌러 크게 볼 수 있어요.</div>
+  </div>
+</div>
+
+<div class="wxWrap" id="wxWrap" hidden>
+  <div class="wbd" id="wbd"></div>
+  <div class="wxSheet" role="dialog" aria-modal="true" aria-labelledby="wxTitle">
+    <div class="wTop">
+      <div>
+        <div class="wTitle" id="wxTitle">🌤️ 주간 날씨</div>
+        <div class="wSub" id="wxSub">오늘부터 10일</div>
+      </div>
+      <button class="shX" id="wxX" type="button" aria-label="날씨 닫기">✕</button>
+    </div>
+    <div class="wxmeta" id="wxMeta" role="group" aria-label="날씨 기준 위치"></div>
+    <div class="wxList" id="wxList" aria-live="polite"></div>
+    <div class="mHint">달력 칸의 날씨도 같은 기준으로 함께 바뀝니다 · <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer" style="color:inherit">Open-Meteo</a></div>
   </div>
 </div>
 
@@ -997,10 +1047,22 @@
   }
 
   function renderWx(){
-    var el = $("wx"), html = "", i, d;
+    var el = $("wxList"), sub = $("wxSub"), html = "", i, d;
     // 오늘부터 10일(Open-Meteo 예보 범위)
     var list = [];
     for (i=0; i<WXLIST.length && list.length<10; i++) list.push(WXLIST[i]);
+    if (sub){
+      if (list.length){
+        var a = new Date(list[0].date + "T00:00:00");
+        var b = new Date(list[list.length-1].date + "T00:00:00");
+        sub.textContent = (a.getMonth()+1) + "." + a.getDate() + "(" + WD[a.getDay()] + ") ~ " +
+          (b.getMonth()+1) + "." + b.getDate() + "(" + WD[b.getDay()] + ") · " + list.length + "일 · " +
+          (WX_AT === "loc" ? "내 위치" : "문평동") + " 기준";
+      } else {
+        sub.textContent = (WX_AT === "loc" ? "내 위치" : "문평동") + " 기준";
+      }
+    }
+    if (!el) return;
     if (!list.length){
       var msg = wxState === "offline" ? "오프라인입니다 · 연결되면 날씨가 표시됩니다"
         : (wxState === "loading" ? (WX_AT === "loc" ? "내 위치 날씨를 불러오는 중…" : "날씨를 불러오는 중…")
@@ -1008,19 +1070,48 @@
       el.innerHTML = '<div class="wxmsg">' + msg + '</div>';
       return;
     }
+    /* 기온 막대: 10일 전체의 최저~최고를 가로 폭으로 쓴다 */
+    var lo = null, hi = null;
+    for (i=0; i<list.length; i++){
+      d = list[i];
+      if (typeof d.min === "number" && (lo === null || d.min < lo)) lo = d.min;
+      if (typeof d.max === "number" && (hi === null || d.max > hi)) hi = d.max;
+    }
+    if (lo === null) lo = (hi === null ? 0 : hi - 1);
+    if (hi === null || hi <= lo) hi = lo + 1;
     for (i=0; i<list.length; i++){
       d = list[i];
       var dt = new Date(d.date + "T00:00:00");
       var wd = (d.date === TODAY) ? "오늘" : WD[dt.getDay()];
-      var cls = "wxday" + (d.date === TODAY ? " today" : "") + (d.date === S.sel ? " sel" : "");
-      var pop = (typeof d.pop === "number" && d.pop >= 30) ? '<span class="wpop">' + d.pop + '%</span>' : "";
-      html += '<button class="' + cls + '" type="button" data-date="' + d.date + '">' +
-        '<span class="wd">' + wd + '</span>' +
-        '<span class="wi">' + (d.icon || "·") + '</span>' +
-        '<span class="wt">' + fmtT(d.max) + '<i>/' + fmtT(d.min) + '</i></span>' + pop +
+      var cls = "wxrow" + (d.date === TODAY ? " today" : "") + (d.date === S.sel ? " sel" : "");
+      var left = 0, width = 100;
+      if (typeof d.min === "number" && typeof d.max === "number"){
+        left = Math.max(0, Math.min(100, (d.min - lo) / (hi - lo) * 100));
+        width = Math.max(9, Math.min(100 - left, (d.max - d.min) / (hi - lo) * 100));
+      }
+      var popOn = (typeof d.pop === "number" && d.pop >= 30);
+      var lbl = (dt.getMonth()+1) + "월 " + dt.getDate() + "일 " + WD[dt.getDay()] + "요일 " +
+        "최저 " + fmtT(d.min) + " 최고 " + fmtT(d.max) +
+        (typeof d.pop === "number" ? " · 강수 " + d.pop + "%" : "");
+      html += '<button class="' + cls + '" type="button" data-wdate="' + d.date + '" aria-label="' + lbl + '">' +
+        '<span class="wxd"><b>' + wd + '</b><span>' + (dt.getMonth()+1) + '.' + dt.getDate() + '</span></span>' +
+        '<span class="wxi" aria-hidden="true">' + (d.icon || "·") + '</span>' +
+        '<span class="wtn">' + fmtT(d.min) + '</span>' +
+        '<span class="wxbar" aria-hidden="true"><i style="left:' + left.toFixed(1) + '%;width:' + width.toFixed(1) + '%"></i></span>' +
+        '<span class="wtx">' + fmtT(d.max) + '</span>' +
+        '<span class="wpop' + (popOn ? " on" : "") + '">' + (typeof d.pop === "number" ? d.pop + "%" : "–") + '</span>' +
         '</button>';
     }
     el.innerHTML = html;
+  }
+
+  /* 툴바의 날씨 버튼: 오늘 아이콘과 최고/최저를 작게 보여 준다 */
+  function renderWxBtn(){
+    var ico = $("wxBtnIco"), tmp = $("wxBtnTmp");
+    if (!ico) return;
+    var d = wxDay(TODAY) || WXLIST[0] || null;
+    ico.textContent = (d && d.icon) ? d.icon : "🌤️";
+    if (tmp) tmp.textContent = d ? (fmtT(d.max) + "/" + fmtT(d.min)) : "";
   }
 
   /* 지금 어느 기준의 날씨인지 은은하게 드러낸다 (문평동 / 내 위치) */
@@ -1251,6 +1342,7 @@
     setView(S.view);
     renderWxMeta();
     renderWx();
+    renderWxBtn();
     renderNow();
     renderMenuCard();
     renderMonthBar();
@@ -1333,14 +1425,15 @@
     S.sel = c.getAttribute("data-date");
     render(); openSheet(S.sel);
   });
-  $("wx").addEventListener("click", function(e){
-    var b = e.target.closest ? e.target.closest("[data-date]") : null;
+  $("wxList").addEventListener("click", function(e){
+    var b = e.target.closest ? e.target.closest("[data-wdate]") : null;
     if (!b) return;
-    var ds = b.getAttribute("data-date");
+    var ds = b.getAttribute("data-wdate");
     S.sel = ds;
     var p = ds.split("-");
     S.y = parseInt(p[0],10); S.m = parseInt(p[1],10);
     render();
+    closeWeather();            /* 그 날짜가 달력에서 보이도록 팝업을 닫는다 */
   });
   $("wxMeta").addEventListener("click", function(e){
     var b = e.target.closest ? e.target.closest("[data-wxat]") : null;
@@ -1390,8 +1483,23 @@
     var t = e.target.closest ? e.target.closest(".jsMenuOpen") : null;
     if (t) openMenu();
   });
+
+  /* ── 날씨 팝업 ── */
+  function openWeather(){
+    $("wxWrap").hidden = false;
+    renderWxMeta();
+    renderWx();
+    $("wxList").scrollTop = 0;
+    refreshWeather();             /* 1시간 안 캐시면 그대로, 넘었으면 새로 */
+  }
+  function closeWeather(){ $("wxWrap").hidden = true; }
+  $("wxBtn").addEventListener("click", openWeather);
+  $("wxX").addEventListener("click", closeWeather);
+  $("wbd").addEventListener("click", closeWeather);
+
   document.addEventListener("keydown", function(e){
     if (e.key !== "Escape") return;
+    if (!$("wxWrap").hidden){ closeWeather(); return; }
     if (!$("menuWrap").hidden){ closeMenu(); return; }
     if (!$("sheetWrap").hidden) closeSheet();
   });
