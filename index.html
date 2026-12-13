@@ -87,7 +87,7 @@
 
   /* ── weather strip ── */
   .wx{
-    display:flex;gap:6px;overflow-x:auto;padding:12px 0 4px;scrollbar-width:none;
+    display:flex;gap:6px;overflow-x:auto;padding:6px 0 4px;scrollbar-width:none;
     -webkit-overflow-scrolling:touch;
   }
   .wx::-webkit-scrollbar{display:none}
@@ -104,7 +104,15 @@
   .wt{font:600 11px/1.2 "JetBrains Mono",monospace;letter-spacing:-.02em}
   .wt i{font-style:normal;color:var(--muted);font-weight:400}
   .wpop{font-size:9px;color:#2f7fc1}
-  .wxmsg{font-size:12px;color:var(--muted);padding:12px 2px 4px}
+  .wxmsg{font-size:12px;color:var(--muted);padding:10px 2px 4px}
+  .wxmeta{display:flex;align-items:center;gap:5px;padding:11px 0 0;flex-wrap:wrap}
+  .wxat{
+    appearance:none;border:1px solid var(--line);background:var(--panel);color:var(--muted);
+    border-radius:999px;padding:3px 9px 2px;font:600 10px/1.4 Pretendard,sans-serif;
+    letter-spacing:.01em;cursor:pointer;
+  }
+  .wxat.on{border-color:var(--dayLn);background:var(--dayBg);color:var(--day);font-weight:700}
+  .wxnote{font-size:10px;color:var(--stamp);letter-spacing:-.01em}
 
   /* ── today card ── */
   .now{
@@ -426,6 +434,7 @@
   </div>
 
   <main>
+    <div class="wxmeta" id="wxMeta" role="group" aria-label="날씨 기준 위치"></div>
     <section class="wx" id="wx" aria-label="이번 주 날씨"></section>
 
     <section class="now" id="now" aria-label="선택 날짜 요약"></section>
@@ -479,7 +488,7 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18h9.6a3.6 3.6 0 0 0 .4-7.2 5.6 5.6 0 0 0-10.7.9A3.9 3.9 0 0 0 7 18z"/></svg>
       Open-Meteo
     </a>
-    <span>· 문평동 기준 · 2027년 근무표는 사내 인쇄본(1~6월·7~12월) 전사</span>
+    <span>· 2027년 근무표는 사내 인쇄본(1~6월·7~12월) 전사</span>
     <span>· 조·특근·메모는 이 기기 브라우저에만 저장</span>
   </footer>
 
@@ -756,15 +765,16 @@
     return c === "G" ? "day" : (c === "Y" ? "night" : "off");
   }
 
-  /* ── 날씨 (Open-Meteo 공개 API · 대덕구 문평동) ──
-     서버 없이 브라우저에서 바로 호출한다. 실패해도 달력·근무표는 그대로 보인다. */
-  var WX_LAT = 36.4413, WX_LON = 127.3945;
-  var WX_URL = "https://api.open-meteo.com/v1/forecast?latitude=" + WX_LAT +
-    "&longitude=" + WX_LON +
-    "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max" +
-    "&timezone=Asia%2FSeoul&forecast_days=10";
-  var WX_KEY = "my_shift_weather_v2", WX_TTL = 3600 * 1000;   /* 1시간 (v2: 문평동 좌표로 캐시 갱신) */
-  var WX = {}, WXLIST = [], wxState = "loading";
+  /* ── 날씨 (Open-Meteo 공개 API) ──
+     기본은 문평동(직장) 좌표. 폰 위치를 허용하면 지금 있는 곳 좌표로 받아 온다.
+     거절·미지원·시간 초과면 표시 없이 그대로 문평동 날씨를 보여 준다. */
+  var WX_HOME_LAT = 36.4413, WX_HOME_LON = 127.3945;
+  var WX_LAT = WX_HOME_LAT, WX_LON = WX_HOME_LON;
+  var WX_AT = "home";                     /* home = 문평동, loc = 내 위치 */
+  var WX_KEY = "my_shift_weather_v3", WX_TTL = 3600 * 1000;   /* 1시간 · 좌표별 */
+  var WX_DENY_KEY = "my_shift_geo_denied"; /* 위치를 거절한 때 (7일은 다시 묻지 않음) */
+  var WX_DENY_TTL = 7 * 24 * 3600 * 1000;
+  var WX = {}, WXLIST = [], wxState = "loading", wxReq = 0, wxBusy = false, wxNote = "";
 
   /* WMO 날씨 코드 → 아이콘 */
   function wxIcon(code){
@@ -804,14 +814,47 @@
   }
   function wxDay(ds){ return WX[ds] || null; }
 
+  function wxCoords(lat, lon){ return lat.toFixed(2) + "," + lon.toFixed(2); }
+  function wxUrl(lat, lon){
+    return "https://api.open-meteo.com/v1/forecast?latitude=" + lat.toFixed(2) +
+      "&longitude=" + lon.toFixed(2) +
+      "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max" +
+      "&timezone=Asia%2FSeoul&forecast_days=10";
+  }
+
   function readWxCache(){
     try{
       var o = JSON.parse(localStorage.getItem(WX_KEY) || "null");
-      return (o && o.days && o.days.length) ? o : null;
+      if (!o || !o.days || !o.days.length) return null;
+      if (o.key && o.key !== wxCoords(WX_LAT, WX_LON)) return null;   /* 다른 기준의 캐시는 쓰지 않는다 */
+      return o;
     }catch(e){ return null; }
   }
-  function writeWxCache(days){
-    try{ localStorage.setItem(WX_KEY, JSON.stringify({ at: Date.now(), days: days })); }catch(e){}
+  function writeWxCache(days, lat, lon){
+    try{ localStorage.setItem(WX_KEY, JSON.stringify({ at: Date.now(), key: wxCoords(lat, lon), days: days })); }catch(e){}
+  }
+
+  /* ── 기준 바꾸기 (문평동 ↔ 내 위치) ── */
+  function basisHome(){
+    WX_AT = "home"; WX_LAT = WX_HOME_LAT; WX_LON = WX_HOME_LON;
+    WX = {}; WXLIST = []; wxState = "loading";
+  }
+  function basisLoc(lat, lon){
+    WX_AT = "loc"; WX_LAT = lat; WX_LON = lon;
+    WX = {}; WXLIST = []; wxState = "loading";
+  }
+
+  function geoDeniedSoon(){
+    try{
+      var t = parseFloat(localStorage.getItem(WX_DENY_KEY) || "0");
+      return isFinite(t) && t > 0 && (Date.now() - t) < WX_DENY_TTL;
+    }catch(e){ return false; }
+  }
+  function noteGeoDenied(){
+    try{ localStorage.setItem(WX_DENY_KEY, String(Date.now())); }catch(e){}
+  }
+  function clearGeoDenied(){
+    try{ localStorage.removeItem(WX_DENY_KEY); }catch(e){}
   }
 
   function parseWx(j){
@@ -831,27 +874,69 @@
     return out;
   }
 
+  /* 폰 위치를 받아 그 좌표 날씨로 바꾼다. 실패하면 조용히 문평동 기준을 지킨다. */
+  function locateWeather(manual){
+    if (typeof navigator === "undefined" || !navigator.geolocation){
+      if (manual) toastWx("이 브라우저에서는 위치를 쓸 수 없어요");
+      return;
+    }
+    if (!manual && geoDeniedSoon()) return;
+    if (wxBusy) return;
+    wxBusy = true;
+    try{
+      navigator.geolocation.getCurrentPosition(function(pos){
+        wxBusy = false;
+        var lat = Math.round(pos.coords.latitude * 100) / 100;
+        var lon = Math.round(pos.coords.longitude * 100) / 100;
+        clearGeoDenied();
+        basisLoc(lat, lon);
+        render();
+        refreshWeather();
+      }, function(err){
+        wxBusy = false;
+        if (err && err.code === 1) noteGeoDenied();      /* 거절·닫기 → 7일간 다시 묻지 않음 */
+        if (WX_AT === "loc"){ basisHome(); render(); refreshWeather(true); }
+        if (manual) toastWx(err && err.code === 1 ? "위치 권한이 꺼져 있어요" : "위치를 확인하지 못했어요");
+      }, { enableHighAccuracy: false, timeout: 5000, maximumAge: 1800000 });
+    }catch(e){ wxBusy = false; }
+  }
+
+  var wxNoteTimer = null;
+  function toastWx(msg){
+    wxNote = msg || "";
+    renderWxMeta();
+    clearTimeout(wxNoteTimer);
+    if (!msg) return;
+    wxNoteTimer = setTimeout(function(){ wxNote = ""; renderWxMeta(); }, 4000);
+  }
+
   function refreshWeather(force){
+    var gen = ++wxReq;
+    var lat = WX_LAT, lon = WX_LON;
     var cached = readWxCache();
     var fresh = !!(cached && (Date.now() - (cached.at || 0) < WX_TTL));
-    if (!WXLIST.length && cached && setWeather(cached.days)) wxState = "ok";
-    if (fresh && !force) return;                     /* 캐시가 1시간 안이면 그만 */
+    if (cached && setWeather(cached.days)){ wxState = "ok"; }
+    if (fresh && !force){ renderWx(); return; }       /* 캐시가 1시간 안이면 그만 */
     if (typeof navigator !== "undefined" && navigator.onLine === false){
       wxState = WXLIST.length ? "stale" : "offline";
+      renderWx();
       return;
     }
     wxState = WXLIST.length ? "stale" : "loading";
     try{
-      fetch(WX_URL, { cache: "no-store" }).then(function(r){
+      fetch(wxUrl(lat, lon), { cache: "no-store" }).then(function(r){
         if (!r.ok) throw new Error("weather " + r.status);
         return r.json();
       }).then(function(j){
+        if (gen !== wxReq) return;                    /* 그 사이 기준이 바뀌었으면 버린다 */
         var days = parseWx(j);
         if (!setWeather(days)) throw new Error("no days");
-        writeWxCache(days);
+        writeWxCache(days, lat, lon);
         wxState = "ok";
         render();
       }).catch(function(){
+        if (gen !== wxReq) return;
+        if (WX_AT === "loc"){ basisHome(); render(); refreshWeather(true); return; }  /* 내 위치 실패 → 문평동 */
         wxState = WXLIST.length ? "stale" : "error";
         render();
       });
@@ -883,7 +968,8 @@
     for (i=0; i<WXLIST.length && list.length<10; i++) list.push(WXLIST[i]);
     if (!list.length){
       var msg = wxState === "offline" ? "오프라인입니다 · 연결되면 날씨가 표시됩니다"
-        : (wxState === "loading" ? "날씨를 불러오는 중…" : "날씨를 불러오지 못했습니다 · 잠시 후 다시 열어 주세요");
+        : (wxState === "loading" ? (WX_AT === "loc" ? "내 위치 날씨를 불러오는 중…" : "날씨를 불러오는 중…")
+          : "날씨를 불러오지 못했습니다 · 잠시 후 다시 열어 주세요");
       el.innerHTML = '<div class="wxmsg">' + msg + '</div>';
       return;
     }
@@ -899,6 +985,21 @@
         '<span class="wt">' + fmtT(d.max) + '<i>/' + fmtT(d.min) + '</i></span>' + pop +
         '</button>';
     }
+    el.innerHTML = html;
+  }
+
+  /* 지금 어느 기준의 날씨인지 은은하게 드러낸다 (문평동 / 내 위치) */
+  function renderWxMeta(){
+    var el = $("wxMeta");
+    if (!el) return;
+    var hasGeo = !!(typeof navigator !== "undefined" && navigator.geolocation);
+    var html = hasGeo
+      ? '<button class="wxat' + (WX_AT === "home" ? " on" : "") + '" type="button" data-wxat="home" aria-pressed="' +
+          (WX_AT === "home" ? "true" : "false") + '" title="직장(문평동) 기준">문평동</button>' +
+        '<button class="wxat' + (WX_AT === "loc" ? " on" : "") + '" type="button" data-wxat="loc" aria-pressed="' +
+          (WX_AT === "loc" ? "true" : "false") + '" title="폰이 있는 곳 기준">📍 내 위치</button>'
+      : '<span class="wxat on">문평동 기준</span>';
+    if (wxNote) html += '<span class="wxnote">' + esc(wxNote) + '</span>';
     el.innerHTML = html;
   }
 
@@ -1110,6 +1211,7 @@
   function render(){
     renderTeamButtons();
     setView(S.view);
+    renderWxMeta();
     renderWx();
     renderNow();
     renderMenuCard();
@@ -1202,6 +1304,14 @@
     S.y = parseInt(p[0],10); S.m = parseInt(p[1],10);
     render();
   });
+  $("wxMeta").addEventListener("click", function(e){
+    var b = e.target.closest ? e.target.closest("[data-wxat]") : null;
+    if (!b) return;
+    var k = b.getAttribute("data-wxat");
+    if (k === "loc"){ clearGeoDenied(); locateWeather(true); return; }
+    if (WX_AT === "home") return;
+    basisHome(); render(); refreshWeather();            /* 문평동으로 돌아가기 (캐시 있으면 바로) */
+  });
   $("now").addEventListener("click", function(e){
     var b = e.target.closest ? e.target.closest("[data-jump]") : null;
     if (!b) return;
@@ -1293,13 +1403,16 @@
   }
 
   document.addEventListener("visibilitychange", function(){
-    if (document.visibilityState === "visible") refreshWeather();
+    if (document.visibilityState !== "visible") return;
+    if (WX_AT === "loc") locateWeather(false);         /* 내 위치가 바뀌었을 수 있다 */
+    else refreshWeather();
   });
 
   /* ── 시작 ── */
   showWebviewHint();
-  refreshWeather();   /* 1시간 안 캐시가 있으면 바로 쓰고, 없으면 받아온다 */
+  refreshWeather();   /* 1시간 안 캐시가 있으면 바로 쓰고, 없으면 받아온다 (문평동 기준) */
   render();
+  locateWeather(false);  /* 허용된 폰이면 그 좌표로 바꾼다 · 거절·미지원이면 문평동 그대로 */
 })();
 </script>
 </body>
