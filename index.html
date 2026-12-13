@@ -154,7 +154,12 @@
   .ot span{font-size:9.5px;letter-spacing:.01em;opacity:.85}
 
   /* ── views ── */
-  .views{display:flex;gap:6px;margin:10px 0 8px}
+  .viewRow{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:10px 0 8px}
+  .views{display:flex;gap:6px}
+  .menuBtn{
+    appearance:none;border:1px solid var(--nightLn);background:var(--nightBg);color:var(--night);
+    padding:7px 12px;border-radius:999px;font:700 12.5px Pretendard,sans-serif;cursor:pointer;flex:none;
+  }
   .vt{
     appearance:none;border:1px solid var(--line2);background:var(--panel);color:var(--muted);
     padding:7px 14px;border-radius:999px;font:600 12.5px Pretendard,sans-serif;cursor:pointer;
@@ -266,6 +271,45 @@
   }
   table.cmp td.today{outline:2px solid var(--ink);outline-offset:-2px}
 
+  /* ── 선택 날짜 식단 ── */
+  .menuCard{
+    margin-top:8px;background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--night);
+    border-radius:var(--r);box-shadow:var(--shadow);padding:10px 11px;
+  }
+  .menuCard[hidden]{display:none}
+  .mcTop{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px}
+  .mcT{font-weight:800;font-size:12.5px;letter-spacing:-.01em}
+  .mcBtn{
+    appearance:none;border:1px solid var(--line2);background:transparent;color:var(--muted);
+    border-radius:999px;padding:4px 9px;font:600 11px Pretendard,sans-serif;cursor:pointer;flex:none;
+  }
+  .mrow{display:flex;gap:8px;padding:2.5px 0;font-size:11.5px;line-height:1.5}
+  .mrow .mk{flex:none;width:40px;font-weight:800;font-size:10.5px;color:var(--muted);letter-spacing:.02em;padding-top:1px}
+  .mrow .mv{color:var(--ink);opacity:.92;min-width:0}
+
+  /* ── 식단표 모달 ── */
+  .menuWrap{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-end;justify-content:center}
+  .menuWrap[hidden]{display:none}
+  .mbd{position:absolute;inset:0;background:rgba(8,14,11,.72)}
+  .menuSheet{
+    position:relative;width:100%;max-width:860px;background:var(--panel);color:var(--ink);
+    border-radius:18px 18px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.32);
+    padding:12px 12px calc(12px + env(safe-area-inset-bottom));
+    max-height:94vh;display:flex;flex-direction:column;gap:8px;
+  }
+  .mTop{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+  .mTitle{font:800 16px/1.2 Pretendard,sans-serif;letter-spacing:-.02em}
+  .mSub{font-size:11px;color:var(--muted);margin-top:3px}
+  .mTools{display:flex;gap:6px;flex:none}
+  .mTools .shX{width:auto;padding:0 11px;font:700 12px Pretendard,sans-serif}
+  .mImgWrap{
+    overflow:auto;border:1px solid var(--line2);border-radius:12px;background:#fff;
+    flex:1 1 auto;max-height:calc(94vh - 96px);-webkit-overflow-scrolling:touch;touch-action:pinch-zoom;
+  }
+  .mImgWrap img{display:block;width:100%;height:auto}
+  .mImgWrap.zoom img{width:230%;max-width:none}
+  .mHint{font-size:10.5px;color:var(--muted)}
+
   /* ── sheet ── */
   .sheetWrap{position:fixed;inset:0;z-index:40;display:flex;align-items:flex-end;justify-content:center}
   .sheetWrap[hidden]{display:none}
@@ -371,6 +415,8 @@
 
     <section class="now" id="now" aria-label="선택 날짜 요약"></section>
 
+    <section class="menuCard" id="menuCard" aria-label="선택 날짜 식단" hidden></section>
+
     <div class="mbar">
       <button class="nav" id="prevM" type="button" aria-label="이전 달">‹</button>
       <h2 id="mTitle">2027년 1월</h2>
@@ -378,9 +424,12 @@
       <div class="ot" id="otChip"><b>특근 0h</b><span>12.21–1.20</span></div>
     </div>
 
-    <div class="views" role="tablist" aria-label="보기 방식">
-      <button class="vt on" data-view="cal" type="button" role="tab" aria-selected="true">달력</button>
-      <button class="vt" data-view="cmp" type="button" role="tab" aria-selected="false">4조 비교</button>
+    <div class="viewRow">
+      <div class="views" role="tablist" aria-label="보기 방식">
+        <button class="vt on" data-view="cal" type="button" role="tab" aria-selected="true">달력</button>
+        <button class="vt" data-view="cmp" type="button" role="tab" aria-selected="false">4조 비교</button>
+      </div>
+      <button class="menuBtn" id="menuBtn" type="button" aria-haspopup="dialog">🍽️ 식단</button>
     </div>
 
     <section id="calView">
@@ -432,6 +481,7 @@
     </div>
     <div class="shTeams" id="shTeams"></div>
     <div id="shHoli"></div>
+    <div id="shMenu"></div>
     <div class="shBlock">
       <div class="shLabel">특근 <span class="hint">휴무·주간·야간 상관없이 시간 기록</span></div>
       <div class="qs" id="qs">
@@ -451,6 +501,24 @@
       <textarea id="memoIn" rows="2" placeholder="연차, 특근 사유, 교대 변경 등"></textarea>
     </div>
     <div class="shFoot"><span id="shSaved">입력하면 바로 저장됩니다</span></div>
+  </div>
+</div>
+
+<div class="menuWrap" id="menuWrap" hidden>
+  <div class="mbd" id="mbd"></div>
+  <div class="menuSheet" role="dialog" aria-modal="true" aria-labelledby="menuTitle">
+    <div class="mTop">
+      <div>
+        <div class="mTitle" id="menuTitle">🍽️ 이번 주 식단</div>
+        <div class="mSub">본우리집밥 유한킴벌리 대전공장 · 2026.12.14(월) ~ 12.20(일)</div>
+      </div>
+      <div class="mTools">
+        <button class="shX" id="mZoom" type="button" aria-label="식단표 확대">확대</button>
+        <button class="shX" id="menuX" type="button" aria-label="식단표 닫기">✕</button>
+      </div>
+    </div>
+    <div class="mImgWrap" id="mImgWrap"><img id="menuImg" src="menu-2026-12-14.jpg" alt="본우리집밥 주간 메뉴표 2026년 12월 14일부터 20일"></div>
+    <div class="mHint">손가락으로 밀어서 보거나, <b>확대</b>를 눌러 크게 볼 수 있어요.</div>
   </div>
 </div>
 
@@ -480,6 +548,47 @@
   var DAY_TEAM = "DAY";   /* 평일 주간·주말/공휴일 휴무 고정 근무 */
   var WD = ["일","월","화","수","목","금","토"];
   var LABEL = {day:"주간", night:"야간", off:"휴무"};
+
+  /* ── 주간 식단 (본우리집밥 유한킴벌리 대전공장 · 2026-12-14 ~ 12-20) ──
+     b=조식 g=간편식 l=중식 d=석식 n=야식. 메뉴표 이미지와 같은 내용. */
+  var MENU = {
+    "2026-12-14": { b:["부추바지락국","양념모듬장조림","호박나물"],
+      g:["감자햄샌드위치","파리바게트초코소라빵"],
+      l:["돼지고기김치찌개","스크램블에그","건파래볶음","치커리겉절이"],
+      d:["소고기우거지국밥","부추전*초간장","쑥갓두부무침","간장양파장아찌"],
+      n:["돼지고기김치찌개","스크램블에그","건파래볶음","치커리겉절이","4종라면(물만두/대파)"] },
+    "2026-12-15": { b:["황태해장국","돈채피망볶음","세발나물겉절이"],
+      g:["불고기김밥","누텔라초코샌드위치"],
+      l:["포장마차잔치국수","교자만두야채무침","양념어묵볶음","반달단무지"],
+      d:["매콤순대볶음","참깨수제비국","브로콜리햄볶음","참나물겉절이","+흑임자죽"],
+      n:["포장마차잔치국수","교자만두야채무침","양념어묵볶음","4종라면(계란/대파)"] },
+    "2026-12-16": { b:["사골떡국","치킨너겟*소스","느타리버섯볶음"],
+      g:["포테이토콘에그샌드위치","닭가슴살"],
+      l:["[집밥] 봄동겉절이비빔밥*계란후라이·들깨미역국·모듬고로케*케찹·도라지무생채","[일품] 미나리오징어덮밥·들깨미역국·연근조림·도라지무생채"],
+      d:["김치청국장찌개","돈민찌두부오븐구이&초간장","미역줄기볶음","열무겉절이"],
+      n:["봄동겉절이비빔밥*계란후라이","들깨미역국","모듬고로케*케찹","+참치야채죽","4종라면(슬라이스치즈/대파)"] },
+    "2026-12-17": { b:["(직화) 계란라면","백미밥/홍합살무국","비엔나야채볶음","간장무말랭이무침"],
+      g:["제주우유생크림빵","김치찐만두"],
+      l:["불맛제육볶음","근대된장국","쌈배추&상추*쌈장","삼색숙주무침","+단호박죽"],
+      d:["유니짜장밥","얼큰짬뽕국","야채춘권&단팥춘권","오복지궁채절임"],
+      n:["불맛제육볶음","근대된장국","쌈배추&상추*쌈장","삼색숙주무침","4종라면(떡국/대파)"] },
+    "2026-12-18": { b:["순살감자탕","미니돈까스*케찹","아삭이고추무침"],
+      g:["단호박에그샌드위치","한끼토스트"],
+      l:["전주식콩나물국밥","궁중떡갈비야채볶음","도토리묵야채무침","오징어젓무말랭이지"],
+      d:["고등어무조림","쑥갓어묵국","알감자엿장조림","양념고추지"],
+      n:["전주식콩나물국밥","궁중떡갈비야채볶음","도토리묵야채무침","4종라면(계란/대파)"] },
+    "2026-12-19": { b:["꽃게된장국","옥수수계란찜","양념깻잎지"],
+      g:["주말한정 간편식 3pick"],
+      l:["청양풍간장불고기","얼큰무채국","양배추쌈*쌈장","모듬야채겉절이","+식혜"],
+      d:["마파두부덮밥","대파계란국","오이무침","짜사이채무침"],
+      n:["청양풍간장불고기","얼큰무채국","양배추쌈*쌈장","4종라면(물만두/대파)"] },
+    "2026-12-20": { b:["소고기탕국","온두부찜*초간장","마늘쫑지무침"],
+      g:["주말한정 간편식 3pick"],
+      l:["함박스테이크*데미소스","유부우동국","푸실리샐러드","수제무피클"],
+      d:["대파닭개장","미나리오징어초무침","느타리버섯볶음","와사비양파초절임"],
+      n:["함박스테이크*데미소스","유부우동국","푸실리샐러드","4종라면(떡국/대파)"] }
+  };
+  var MEALS = [["b","조식"],["g","간편식"],["l","중식"],["d","석식"],["n","야식"]];
 
   /* 법정공휴일 — 「관공서의 공휴일에 관한 규정」·2027년 월력요항 기준(대체공휴일 포함).
      인쇄본의 빨간 표시(1/1·설날 2/6~2/8·추석 9/14~9/16)와 대조해 확인.
@@ -810,6 +919,30 @@
     return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
   }
 
+  /* ── 식단 ── */
+  function menuRowsHtml(ds){
+    var m = MENU[ds];
+    if (!m) return "";
+    var html = "", i, k, items;
+    for (i=0; i<MEALS.length; i++){
+      k = MEALS[i][0]; items = m[k];
+      if (!items || !items.length) continue;
+      html += '<div class="mrow"><span class="mk">' + MEALS[i][1] + '</span><span class="mv">' + esc(items.join(" · ")) + '</span></div>';
+    }
+    return html;
+  }
+
+  function renderMenuCard(){
+    var el = $("menuCard"), m = MENU[S.sel];
+    if (!m){ el.hidden = true; el.innerHTML = ""; return; }
+    var dt = new Date(S.sel + "T00:00:00");
+    el.hidden = false;
+    el.innerHTML =
+      '<div class="mcTop"><span class="mcT">🍽️ ' + (dt.getMonth()+1) + '.' + dt.getDate() + '(' + WD[dt.getDay()] + ') 식단</span>' +
+      '<button class="mcBtn jsMenuOpen" type="button">메뉴표 보기</button></div>' +
+      menuRowsHtml(S.sel);
+  }
+
   function renderMonthBar(){
     $("mTitle").textContent = S.y + "년 " + S.m + "월";
     var p = payroll(S.y, S.m);
@@ -956,6 +1089,7 @@
     setView(S.view);
     renderWx();
     renderNow();
+    renderMenuCard();
     renderMonthBar();
     renderNotes();
     if (S.view === "cal"){ renderGrid(); }
@@ -980,6 +1114,9 @@
       (isAltHol(ds) ? " alt" : "") + '"><b>' + (dt.getMonth()+1) + '/' + dt.getDate() + '</b>' + esc(holName(ds)) + '</span></div>' : "";
     var st = STAR[ds] || "";
     $("shHoli").innerHTML = hh + (st ? '<div class="note" style="margin-top:8px">' + st + '</div>' : "");
+    $("shMenu").innerHTML = MENU[ds] ?
+      '<div class="shBlock"><div class="shLabel">🍽️ 식단 <button class="mcBtn jsMenuOpen" type="button">메뉴표 보기</button></div>' +
+      menuRowsHtml(ds) + '</div>' : "";
 
     var v = otOf(ds);
     $("otIn").value = v > 0 ? String(v) : "";
@@ -1056,6 +1193,36 @@
       render();
       window.scrollTo({top: 0, behavior: "smooth"});
     });
+  });
+
+  /* ── 식단표 모달 ── */
+  function openMenu(){
+    $("menuWrap").hidden = false;
+    $("mImgWrap").scrollTop = 0;
+    $("mImgWrap").scrollLeft = 0;
+  }
+  function closeMenu(){
+    $("menuWrap").hidden = true;
+    $("mImgWrap").className = "mImgWrap";
+    $("mZoom").textContent = "확대";
+  }
+  $("menuBtn").addEventListener("click", openMenu);
+  $("menuX").addEventListener("click", closeMenu);
+  $("mbd").addEventListener("click", closeMenu);
+  $("mZoom").addEventListener("click", function(){
+    var w = $("mImgWrap");
+    var on = w.className.indexOf("zoom") < 0;
+    w.className = on ? "mImgWrap zoom" : "mImgWrap";
+    this.textContent = on ? "원래대로" : "확대";
+  });
+  document.addEventListener("click", function(e){
+    var t = e.target.closest ? e.target.closest(".jsMenuOpen") : null;
+    if (t) openMenu();
+  });
+  document.addEventListener("keydown", function(e){
+    if (e.key !== "Escape") return;
+    if (!$("menuWrap").hidden){ closeMenu(); return; }
+    if (!$("sheetWrap").hidden) closeSheet();
   });
 
   $("shX").addEventListener("click", closeSheet);
