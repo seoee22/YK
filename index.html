@@ -60,28 +60,41 @@
   .mono{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums}
 
   /* ── top bar ── */
+  /* 제목 줄과 조 선택 버튼 줄을 위아래 두 줄로 분리 */
   .top{
     background:var(--bar); color:var(--barInk);
-    margin:0 -12px; padding:calc(10px + env(safe-area-inset-top)) 14px 10px;
-    display:flex; align-items:center; gap:12px; justify-content:space-between;
+    margin:0 -12px; padding:calc(10px + env(safe-area-inset-top)) 14px 12px;
+    display:flex; flex-direction:column; align-items:stretch; gap:10px;
   }
   .brand{display:flex;align-items:center;gap:9px;min-width:0}
   .logo{width:30px;height:30px;border-radius:8px;background:var(--day);display:grid;place-items:center;flex:none}
   .logo svg{width:19px;height:19px;fill:none;stroke:#08210f;stroke-width:2;stroke-linecap:round}
   .bt{display:flex;flex-direction:column;min-width:0}
-  .bk{font:800 15px/1.1 Pretendard,sans-serif;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bk{font:800 16px/1.15 Pretendard,sans-serif;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .bs{font-size:11px;color:var(--barMuted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .team{display:flex;background:rgba(255,255,255,.09);border-radius:999px;padding:3px;gap:2px;flex:none}
+  /* A B C D DAY: 폭을 5등분해 한 줄에 꽉 차게, 터치 영역 44px 이상 */
+  .team{
+    display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:4px;
+    background:rgba(255,255,255,.09); border-radius:14px; padding:4px;
+    width:100%; max-width:520px; margin:0;
+  }
   .tb{
     appearance:none;border:0;background:transparent;color:var(--barMuted);
-    font:700 13px/1 "JetBrains Mono",monospace;padding:8px 10px;border-radius:999px;cursor:pointer;
+    font:700 16px/1 "JetBrains Mono",monospace;padding:0;
+    height:46px;width:100%;border-radius:10px;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+    -webkit-tap-highlight-color:transparent;
+    transition:background .12s ease,color .12s ease;
   }
+  .tb:active{background:rgba(255,255,255,.14)}
   .tb.on{background:var(--barInk);color:#0d1712}
-  .tb.tbday{font-size:11.5px;letter-spacing:.03em;padding:8px 9px}
+  .tb.on:active{background:var(--barInk)}
+  .tb.tbday{font-size:13px;letter-spacing:.04em}
   @media (max-width:380px){
-    .top{gap:8px;padding-left:10px;padding-right:10px}
-    .tb{padding:8px 8px}
-    .tb.tbday{font-size:10.5px;padding:8px 7px}
+    .top{padding-left:10px;padding-right:10px}
+    .team{gap:3px;padding:3px}
+    .tb{font-size:15px;height:44px}
+    .tb.tbday{font-size:12px}
   }
   .tape{height:5px;margin:0 -12px 0;background:repeating-linear-gradient(115deg,var(--day) 0 12px,#e3b21f 12px 24px);opacity:.95}
 
@@ -407,6 +420,7 @@
 <body>
 <div class="wrap">
   <header class="top">
+    <!-- 1줄: 제목 -->
     <div class="brand">
       <span class="logo" aria-hidden="true">
         <svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8.5 3v4M15.5 3v4"/></svg>
@@ -416,6 +430,7 @@
         <span class="bs">4조 2교대 · 2027년 근무표</span>
       </div>
     </div>
+    <!-- 2줄: 조 선택 (A B C D DAY) -->
     <div class="team" role="group" aria-label="내 근무 선택">
       <button class="tb" data-team="A" type="button">A</button>
       <button class="tb" data-team="B" type="button">B</button>
