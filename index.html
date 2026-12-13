@@ -72,6 +72,21 @@
   .bt{display:flex;flex-direction:column;min-width:0}
   .bk{font:800 16px/1.15 Pretendard,sans-serif;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .bs{font-size:11px;color:var(--barMuted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  /* 제목 줄 오른쪽 끝: 최신 정보(근무표·식단·날씨) 새로고침 */
+  .rlb{
+    margin-left:auto;flex:none;appearance:none;width:36px;height:36px;border-radius:10px;
+    border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.10);color:var(--barInk);
+    display:grid;place-items:center;line-height:1;cursor:pointer;
+    -webkit-tap-highlight-color:transparent;touch-action:manipulation;
+    transition:background .12s ease;
+  }
+  .rlb:active{background:rgba(255,255,255,.20)}
+  .rlb:disabled{cursor:default;opacity:.7}
+  .rlb .ic{display:block;font-size:16px;line-height:1}
+  .rlb.spin .ic{animation:rspin .75s linear infinite}
+  @keyframes rspin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+  @media (max-width:380px){ .rlb{width:34px;height:34px} .rlb .ic{font-size:15px} }
+  @media (prefers-reduced-motion:reduce){ .rlb.spin .ic{animation:none} }
   /* A B C D DAY: 5개를 각각 독립된 둥근 버튼으로 분리 (한 줄 5등분, 터치 44px 이상) */
   .team{
     display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:7px;
@@ -433,6 +448,7 @@
         <span class="bk">유한킴벌리 근무표</span>
         <span class="bs">4조 2교대 · 2027년 근무표</span>
       </div>
+      <button class="rlb" id="btnReload" type="button" aria-label="최신 근무표·식단·날씨로 새로고침" title="새로고침"><span class="ic" aria-hidden="true">🔄</span></button>
     </div>
     <!-- 2줄: 조 선택 (A B C D DAY) -->
     <div class="team" role="group" aria-label="내 근무 선택">
@@ -1429,6 +1445,24 @@
     if (WX_AT === "loc") locateWeather(false);         /* 내 위치가 바뀌었을 수 있다 */
     else refreshWeather();
   });
+
+  /* ── 새로고침 버튼 (제목 줄 오른쪽 끝) ──
+     날씨 캐시를 비우고 페이지·식단·날씨를 새로 받아 온다. */
+  function hardRefresh(){
+    var b = $("btnReload");
+    if (b && b.disabled) return;
+    if (b){ b.disabled = true; b.classList.add("spin"); }
+    try{ localStorage.removeItem(WX_KEY); }catch(e){}
+    var t0 = Date.now(), fired = false;
+    function fin(){ if (fired) return; fired = true; try{ location.reload(); }catch(e){} }
+    function go(){ var left = 480 - (Date.now() - t0); if (left > 0) setTimeout(fin, left); else fin(); }
+    setTimeout(go, 2000);                         /* 네트웍이 느려도 2초 뒤 새로고침 */
+    try{
+      fetch(location.pathname, {cache: "reload"}).then(go).catch(go);
+    }catch(e){ go(); }
+  }
+  var rb = $("btnReload");
+  if (rb) rb.addEventListener("click", hardRefresh);
 
   /* ── 시작 ── */
   showWebviewHint();
